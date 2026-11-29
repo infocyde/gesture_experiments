@@ -1,0 +1,382 @@
+/* Eye Catcher: a camera control panel. The red "tally light" (as on a studio
+   camera) means gestures can affect other apps. Everything else stays quiet. */
+
+:root {
+  --paper: #ebeef2;
+  --panel: #ffffff;
+  --ink: #17212b;
+  --muted: #56636f;
+  --rule: #cfd6dd;
+  --tally: #cc2638;
+  --hold: #e0952a;
+
+  --display: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  --display-narrow: "Bahnschrift SemiCondensed", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+/* Layout rules (display: grid...) must not override the hidden attribute. */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.5 var(--text);
+}
+
+h1, h2 { font-family: var(--display); font-weight: 600; margin: 0; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ----- top bar and tally ------------------------------------------------ */
+
+.topbar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 28px;
+}
+
+/* ----- tabs ------------------------------------------------------------ */
+
+.tabs { display: flex; gap: 4px; }
+
+.tab {
+  padding: 7px 14px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+.topbar h1 { font-size: 23px; line-height: 1.1; }
+.tagline { margin: 0; color: var(--muted); font-size: 13px; }
+
+.tally {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 6px 6px 16px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+}
+
+.tally-text { display: flex; align-items: center; gap: 10px; }
+.tally-words { display: flex; align-items: baseline; gap: 10px; }
+.tally-title { font-family: var(--display); font-weight: 600; white-space: nowrap; }
+.tally-note { color: var(--muted); font-size: 13px; }
+
+.lamp {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #a2acb6;
+}
+
+.tally[data-armed="true"] { border-color: var(--tally); }
+.tally[data-armed="true"] .lamp {
+  background: var(--tally);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tally) 22%, transparent);
+}
+
+/* ----- buttons and fields ------------------------------------------------ */
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 7px 16px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+}
+
+button.secondary { background: transparent; color: var(--ink); }
+.tally-button { border-radius: 999px; white-space: nowrap; }
+.tally[data-armed="true"] .tally-button { background: var(--tally); border-color: var(--tally); }
+
+label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+
+input, select {
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  padding: 6px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+
+input:disabled { color: var(--muted); background: var(--paper); }
+
+/* ----- layout ------------------------------------------------------------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
+  align-items: start;
+  gap: 24px;
+  padding: 0 28px 20px;
+}
+
+.primary { display: grid; gap: 20px; }
+.controls { display: grid; gap: 14px; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+
+.panel h2 { font-size: 18px; margin-bottom: 4px; }
+.help { margin: 0 0 12px; color: var(--muted); font-size: 13px; max-width: 60ch; }
+
+/* ----- the viewfinder (the one loud element) ------------------------------ */
+
+.viewfinder {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  padding: 16px;
+  background: var(--ink);
+  border-radius: 14px;
+  transition: box-shadow 0.2s ease;
+}
+
+.viewfinder img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 3px solid #7f8c98;
+}
+.tl { top: 8px; left: 8px; border-right: 0; border-bottom: 0; border-top-left-radius: 6px; }
+.tr { top: 8px; right: 8px; border-left: 0; border-bottom: 0; border-top-right-radius: 6px; }
+.bl { bottom: 8px; left: 8px; border-right: 0; border-top: 0; border-bottom-left-radius: 6px; }
+.br { bottom: 8px; right: 8px; border-left: 0; border-top: 0; border-bottom-right-radius: 6px; }
+
+body:has(.tally[data-armed="true"]) .viewfinder { box-shadow: 0 0 0 3px var(--tally); }
+body:has(.tally[data-armed="true"]) .corner { border-color: var(--tally); }
+
+/* ----- live readout ------------------------------------------------------- */
+
+.readout { padding: 18px 2px 0; }
+
+.readout-title {
+  font-family: var(--display-narrow);
+  font-size: 44px;
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+}
+
+.readout-detail { margin: 6px 0 12px; color: var(--muted); }
+.readout-diagnostic { margin: -6px 0 12px; color: var(--muted); font-size: 13px; }
+
+.hold-bar {
+  height: 8px;
+  background: var(--rule);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.hold-fill {
+  height: 100%;
+  background: var(--hold);
+  transition: width 0.12s linear;
+}
+
+/* ----- camera panel ------------------------------------------------------- */
+
+.camera-row { display: flex; gap: 10px; }
+.camera-row input { width: 84px; }
+.controls .camera-row select { flex: 1; width: auto; min-width: 0; }
+.camera-row button { white-space: nowrap; }
+.camera-state { display: block; margin-top: 8px; color: var(--muted); }
+.camera-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.camera-foot .camera-state { margin-top: 0; }
+button.small { padding: 3px 10px; font-size: 13px; white-space: nowrap; }
+select:disabled { color: var(--muted); background: var(--paper); }
+.state-running { color: var(--ink); font-weight: 600; }
+.state-error { color: var(--tally); font-weight: 600; }
+
+.controls select { width: 100%; }
+
+/* ----- mapping table ------------------------------------------------------ */
+
+.mappings { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+.mappings th[scope="col"] {
+  padding: 0 8px 6px 0;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+}
+
+.mappings th[scope="row"],
+.mappings td {
+  padding: 7px 8px 7px 0;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--rule);
+}
+
+.mappings tr:last-child > * { border-bottom: 0; }
+.mappings th[scope="row"] label { margin: 0; font-size: 14px; white-space: nowrap; }
+.hold-note { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.mappings tr.destructive .hold-note { color: var(--tally); font-weight: 600; }
+.error { display: block; margin-top: 4px; color: var(--tally); }
+
+.warning {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  border-left: 3px solid var(--hold);
+  background: color-mix(in srgb, var(--hold) 10%, var(--panel));
+}
+
+/* ----- activity log ------------------------------------------------------- */
+
+.log h2 { font-size: 18px; }
+
+.activity {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  font-size: 14px;
+}
+
+.activity li { display: flex; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--rule); }
+.activity li:last-child { border-bottom: 0; }
+.activity .when { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.activity .empty { color: var(--muted); }
+.level-action { font-weight: 600; }
+.level-error { color: var(--tally); }
+
+/* ----- footer and connection notice -------------------------------------- */
+
+.offline {
+  margin: 0 28px 12px;
+  padding: 10px 14px;
+  color: #fff;
+  background: var(--ink);
+  border-radius: 8px;
+}
+
+footer { padding: 0 28px 24px; color: var(--muted); font-size: 13px; }
+footer p { margin: 0; }
+
+/* ----- small screens and motion ------------------------------------------ */
+
+/* ----- avatar tab ---------------------------------------------------------- */
+
+.avatar-stage {
+  display: grid;
+  place-items: center;
+  overflow: hidden; /* clips the blurred backdrop to the rounded frame */
+  isolation: isolate;
+}
+
+/* With a picture, the frame takes the picture's shape instead of 4:3. */
+.avatar-stage.has-avatar { aspect-ratio: auto; padding: 0; } /* picture edge to edge: no grey border */
+
+.avatar-stage canvas {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 72vh; /* very tall pictures: capped, with backdrop at the sides */
+  object-fit: contain;
+}
+
+/* A blurred, dimmed copy of the background fills any space around the picture. */
+.avatar-stage.has-avatar::before {
+  content: "";
+  position: absolute;
+  inset: -48px; /* bleed past the edges so the blur doesn't fade at them */
+  z-index: 0;
+  background: var(--avatar-backdrop) center / cover no-repeat;
+  filter: blur(24px);
+}
+
+.avatar-stage .corner { z-index: 2; }
+
+.avatar-empty {
+  margin: 0;
+  max-width: 28ch;
+  text-align: center;
+  color: #c8c4be;
+  font-family: var(--display);
+  font-size: 18px;
+}
+
+.mini-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  margin: 8px 0;
+  background: var(--ink);
+  border-radius: 6px;
+}
+
+.upload-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.upload-row input[type="file"] { flex: 1 1 200px; min-width: 0; padding: 5px; }
+
+.slider { margin-top: 10px; }
+.slider-row { display: flex; align-items: center; gap: 12px; }
+.slider-row input { flex: 1; accent-color: var(--ink); }
+.slider-value { width: 4ch; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+.check { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.check label { margin: 0; font-weight: 400; font-size: 14px; }
+.check input { accent-color: var(--ink); }
+.check-help { margin: 4px 0 0 26px; }
+
+.notice { margin: 0 0 12px; color: var(--ink); font-weight: 600; }
+.readout .error { margin: 0 0 12px; font-weight: 600; }
+.readout > button { margin-top: 4px; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .tally-note { display: none; }
+}
+
+@media (max-width: 760px) {
+  .topbar { grid-template-columns: 1fr auto; }
+  .tabs { grid-row: 2; grid-column: 1 / -1; }
+}
+
+@media (max-width: 560px) {
+  .topbar { grid-template-columns: 1fr; padding: 14px 16px; }
+  .tabs { grid-row: auto; }
+  .layout { padding: 0 16px 16px; }
+  .readout-title { font-size: 34px; }
+  footer { padding: 0 16px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hold-fill, .viewfinder { transition: none; }
+}

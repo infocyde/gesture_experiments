@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+config.json
+config.tmp
+gesture_recognizer.task
+hand_landmarker.task
+*.download
+.playwright-mcp/
+face_landmarker.task
+avatars/
+.warp_check.png
+selfie_multiclass_256x256.tflite
+.layers_check.png
+.seg_check.png
+lama_fp32.onnx
+pose_landmarker_lite.task

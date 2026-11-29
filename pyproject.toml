@@ -1,0 +1,29 @@
+[project]
+name = "eye-catcher"
+version = "2.0.0"
+description = "Gesture shortcuts from your webcam."
+readme = "README.md"
+# FastHTML needs 3.11+; MediaPipe publishes wheels up to 3.13.
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "mediapipe>=0.10.20,<0.11",
+    # The same OpenCV package MediaPipe installs. Don't also add opencv-python:
+    # two OpenCV packages in one environment overwrite each other's cv2.
+    "opencv-contrib-python>=4.8",
+    "numpy>=1.26",
+    "pyautogui>=0.9.54,<1",
+    "psutil>=5.9,<8",
+    "python-fasthtml>=0.15,<0.16",
+    "pywebview>=5,<7",
+    "uvicorn>=0.30",
+    "onnxruntime>=1.18",
+    # Sends the avatar to OBS Virtual Camera. GPL-2.0: fine for personal use;
+    # check before shipping Eye Catcher to others.
+    "pyvirtualcam>=0.15,<0.16",
+    # Camera names (DirectShow), in the order cv2.CAP_DSHOW numbers them.
+    "cv2-enumerate-cameras>=1.4,<2",
+]
+
+[tool.uv]
+# A flat-folder app, not an installable package.
+package = false
